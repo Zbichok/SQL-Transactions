@@ -151,3 +151,108 @@ end;
 exec spUlekanne;
 select * from tblArveldusarve;
 select * from tblHoiusarve;
+
+alter procedure spUlekanne
+as
+begin
+    begin try
+        begin transaction;
+
+        update tblHoiusarve
+        set Saldo = Saldo + 1000
+        where KliendiNr = 201;
+
+        update tblArveldusarve
+        set Saldo = Saldo - 1000
+        where KliendiNr = 201;
+
+        commit transaction;
+    end try
+
+    begin catch
+        rollback transaction;
+    end catch
+end;
+
+update tblHoiusarve
+set Saldo = Saldo + 1000
+where KliendiNr = 201;
+
+update tblArveldusarve
+set Saldo = Saldo - 1000
+where KliendiNr = 201;
+
+create table tblkohad (
+    kohtid int not null primary key,
+    saal int not null,
+    reanr int not null,
+    kohanr int not null,
+    staatus nvarchar(10) check (staatus in ('vaba', 'broneeritud'))
+);
+
+create table tblpiletid (
+    piletid int not null primary key,
+    kohtid int not null,
+    film nvarchar(50),
+    hind decimal(6,2) check (hind > 0)
+);
+
+insert into tblkohad
+values
+(1, 1, 1, 1, 'vaba'),
+(2, 1, 1, 2, 'vaba'),
+(3, 1, 1, 3, 'vaba');
+
+insert into tblpiletid
+values
+(1, 1, 'KrutojFilm', 12.00),
+(2, 2, 'SuperKrutojFilm', 10.00),
+(3, 3, 'NeOchenKrutojFilm', 11.00);
+
+go
+
+create procedure spBroneeriKoht
+as
+begin
+    begin try
+        begin transaction;
+
+        update tblKohad
+        set Staatus = 'Broneeritud'
+        where KohtId = 2;
+
+        insert into tblPiletid
+        values (4, 2, 'Avatar 2', 15.00);
+
+        commit transaction;
+    end try
+
+    begin catch
+        rollback transaction;
+        print error_message();
+    end catch
+end;
+
+go
+
+alter procedure spBroneeriKoht
+as
+begin
+    begin try
+        begin transaction;
+
+        update tblKohad
+        set Staatus = 'Broneeritud'
+        where KohtId = 3;
+
+        insert into tblPiletid
+        values (5, 3, '´KrutojFilm 2', -10.00);
+
+        commit transaction;
+    end try
+
+    begin catch
+        rollback transaction;
+        print error_message();
+    end catch
+end;
